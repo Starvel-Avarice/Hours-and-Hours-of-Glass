@@ -84,42 +84,59 @@ public class Tile {
 
         if (dir==0) {
             lookY++;
-        } else if (dir==2) {
+        } else if (dir==1) {
             lookY--;
         } else if (dir==3) {
             lookX++;
-        } else if (dir==1) {
-            lookY--;
         } else if (dir==2) {
             lookX--;
-        } else if (dir==2) {
-            lookX++;
         }
-        
+
         Tile targetTile = fl.searchForTile(lookX, lookY);
         
         if(!myWalls[dir].getSolid()) {
-            if (Game.torchTime>0 || !targetTile.isDark()) {
+            if (Game.hasTorch || !targetTile.isDark()) {
                     return targetTile.getLookText();
-            }   else{
-            if(targetTile.isDark() && !this.isDark()){
-                    return "There's nothing in the way";
-                }else{
-                    return "Too dark to see (no wall)";
+            } else {
+                if(targetTile.isDark() && !this.isDark()){
+                        return "There's something here! Go check it out!";
+                    }else{
+                        return "Too dark to see... (no wall)";
+                    }
+            } 
+        } else {
+            System.out.println(myWalls[dir].getInspect());
+            if (Game.hasTorch || !this.isDark()) {
+                System.out.println(myWalls[dir].getInspect());
+                if (myWalls[dir].getInspect().equals("A locked door")) {
+                    return "A locked door.";
+                } else if (myWalls[dir].getInspect().equals("A breakable wall")) {
+                    return "This wall seems suspicious...";
+                } else {
+                    return "There's something in the way.";
                 }
-        } 
-    }else{
-        if(targetTile.isDark() && !this.isDark()){
-                    return "There's something in the way";
-        }else{
-                return "Too dark to see (Something in the way)";
+            } else {
+                return "Too dark to see... (Something in the way)";
+            }
         }
- }
-}
+    }
        
     public boolean isDark() {
         return dark;
     }
     
+    public boolean hasItem(String itemName){
+        for(int i=0; i<items.size(); i++){
+            System.out.println(items.get(i).getName());
+            if (items.get(i).getName() == null) {
+                continue;
+            } else if(items.get(i).getName().equals(itemName)){
+                int taken = items.get(i).getItemId();
+                items.remove(i);
+                return true;
+            }
+        }
+        return false;
+    }
 
 }

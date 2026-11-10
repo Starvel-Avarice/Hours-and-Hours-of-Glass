@@ -1,15 +1,13 @@
-import javax.swing.*;
-import javax.swing.event.DocumentListener;
-import javax.swing.event.DocumentEvent;
-
 import java.awt.*;
-
 import java.util.Timer;
 import java.util.TimerTask;
+import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 public class ActionScreen {
     private JPanel infoPanel;
-    private JTextArea infoText;
+    public JTextArea infoText;
     private Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     private Container grabber;
     private Timer timer;
@@ -21,7 +19,7 @@ public class ActionScreen {
     private JPanel lookPanel;
     private JPanel movePanel;
     private JPanel interPanel;
-    private JPanel textboxPanel;
+    public JPanel textboxPanel;
 
     private JButton inventoryButton;
     private JButton lookButton;
@@ -35,7 +33,7 @@ public class ActionScreen {
     private JButton east;
     private JButton south;
     private JButton west;
-    private JButton upDown;
+    public JButton upDown;
 
     private JPanel invList;
     private JPanel intList;
@@ -49,6 +47,7 @@ public class ActionScreen {
     Game.EventHandler choiceHandler = game.new EventHandler();
     Game.EventHandler compassHandler = game.new EventHandler();
     Game.EventHandler textboxHandler = game.new EventHandler();
+    Game.EventHandler itemHandler = game.new EventHandler();
 
     private String beige = "#f6d7b0";
     private String darkGrey = "#4a4540";
@@ -56,8 +55,8 @@ public class ActionScreen {
     private String sand = "#efb787";
     private String orangeSand = "#e8975d";
     
-    private Font normalFont = new Font("Papyrus",Font.PLAIN,30);
-    private Font mainBoxFont = new Font("Papyrus",Font.PLAIN,25);
+    public Font normalFont = new Font("Papyrus",Font.PLAIN,30);
+    public Font mainBoxFont = new Font("Papyrus",Font.PLAIN,25);
 
     public ActionScreen(Container con){
         grabber=con;
@@ -73,7 +72,7 @@ public class ActionScreen {
         infoPanel.setVisible(false);
 
         infoText = new JTextArea();
-        infoText.setBounds(screenSize.width/2-690,screenSize.height/2-425,570,270);
+        infoText.setBounds(screenSize.width/2-900,screenSize.height/2-500,500,270);
         infoText.setForeground(Color.decode(darkGrey));
         infoText.setFont(mainBoxFont);
         infoText.setEditable(false);
@@ -83,7 +82,7 @@ public class ActionScreen {
         infoText.setOpaque(false);
  
         infoPanel.add(infoText);
-        grabber.add(infoPanel,1);
+        grabber.add(infoPanel,2);
 
         inventoryPanel = new JPanel();
         inventoryPanel.setLayout(new BorderLayout());
@@ -133,10 +132,10 @@ public class ActionScreen {
 
         textboxPanel.add(enterTextField);
 
-        grabber.add(inventoryPanel,1);
-        grabber.add(lookPanel,1);
-        grabber.add(movePanel,1);
-        grabber.add(interPanel,1);
+        grabber.add(inventoryPanel,2);
+        grabber.add(lookPanel,2);
+        grabber.add(movePanel,2);
+        grabber.add(interPanel,2);
         grabber.add(textboxPanel,0);
 
         enterTextField.getDocument().addDocumentListener(new DocumentListener(){
@@ -169,6 +168,7 @@ public class ActionScreen {
     }
     
     public void openMainScreen(){
+        Game.currentScreen = "main";
         infoPanel.setVisible(true);
         inventoryPanel.setVisible(true);
         lookPanel.setVisible(true);
@@ -185,6 +185,7 @@ public class ActionScreen {
 
 
     public void dirCompass(){
+        infoText.setFont(mainBoxFont);
         Boolean[] moveOptions = Game.currentFloor.searchForTile(Game.playerX, Game.playerY).solidWalls();
         interPanel.setVisible(false);
         lookPanel.setVisible(false);
@@ -219,10 +220,19 @@ public class ActionScreen {
         }
         dirCompassGrid.add(west);
         
-        upDown=buttonBuilder("", darkBeige, darkGrey, compassHandler, "");
-        upDown.setVisible(false);
-        if(Game.currentFloor.searchForTile(Game.playerX,Game.playerY).getLadder()!=0){
-        upDown.setActionCommand("up");
+        upDown=buttonBuilder("", sand, darkGrey, compassHandler, "");
+        if (Game.currentFloor.searchForTile(Game.playerX, Game.playerY).getLadder() == 1) {
+            upDown.setVisible(true);
+            upDown.setText("Up");
+            upDown.setActionCommand("upXX");
+            upDown.setEnabled(true);
+        } else if (Game.currentFloor.searchForTile(Game.playerX, Game.playerY).getLadder() == 2) {
+            upDown.setVisible(true);
+            upDown.setText("Down");
+            upDown.setActionCommand("down");
+            upDown.setEnabled(true);
+        } else {
+            upDown.setVisible(false);
         }
         dirCompassGrid.add(upDown);
 
@@ -249,11 +259,81 @@ public class ActionScreen {
         dirCompassGrid.add(new JLabel());
  
         backButton();
-        grabber.add(dirCompassGrid,0);        
+        grabber.add(dirCompassGrid,0);      
+        
+    }
+
+    public void breakWallsCompass(){
+        infoText.setFont(mainBoxFont);
+        reset();
+        Boolean[] moveOptions = Game.currentFloor.searchForTile(Game.playerX, Game.playerY).solidWalls();
+        interPanel.setVisible(false);
+        lookPanel.setVisible(false);
+        movePanel.setVisible(false);
+        Game.currentScreen = "Break walls";
+        updateInfo("Select a wall to break.");
+        for(Boolean t:moveOptions){System.out.println(t+"as "+Game.playerX+"-"+Game.playerY);}
+
+        dirCompassGrid = new JPanel();
+        dirCompassGrid.setBounds(screenSize.width*11/32,screenSize.height*37/60,450,250);
+        dirCompassGrid.setBackground(Color.decode(beige));
+        dirCompassGrid.setLayout(new GridLayout(3,3));
+        dirCompassGrid.setVisible(true);
+        dirCompassGrid.add(new JLabel());
+
+        north = buttonBuilder("North", darkBeige, darkGrey, compassHandler, "");
+
+        System.out.println(moveOptions);
+        if(moveOptions[0]){
+            north.setBackground(Color.decode(sand));
+            north.setActionCommand("breakNorth");
+        } else {
+            north.setEnabled(false);
+        }
+        dirCompassGrid.add(north);
+        dirCompassGrid.add(new JLabel());
+
+        west = buttonBuilder("West", darkBeige, darkGrey, compassHandler, "");
+        if(moveOptions[2]){
+            west.setBackground(Color.decode(sand));
+            west.setActionCommand("breakWest");
+        } else {
+            west.setEnabled(false);
+        }
+        dirCompassGrid.add(west);
+
+        upDown=buttonBuilder("", sand, darkGrey, compassHandler, "");
+        upDown.setVisible(false);
+        dirCompassGrid.add(upDown);
+        
+        east = buttonBuilder("East", darkBeige, darkGrey, compassHandler, "");
+        if(moveOptions[3]){
+            east.setActionCommand("breakEast");
+            east.setBackground(Color.decode(sand));
+        } else { 
+            east.setEnabled(false);
+        }
+        dirCompassGrid.add(east);
+        dirCompassGrid.add(new JLabel());
+
+        south = buttonBuilder("South", darkBeige, darkGrey, compassHandler, "");
+        if(moveOptions[1]){
+            south.setActionCommand("breakSouth");
+            south.setBackground(Color.decode(sand));
+        } else {
+            south.setEnabled(false);
+        }
+        
+        dirCompassGrid.add(south);
+        dirCompassGrid.add(new JLabel());
+ 
+        backButton();
+        grabber.add(dirCompassGrid,0);      
         
     }
     
     public void lookCompass(){
+        infoText.setFont(mainBoxFont);
         interPanel.setVisible(false);
         lookPanel.setVisible(false);
         movePanel.setVisible(false);
@@ -290,24 +370,35 @@ public class ActionScreen {
     }
 
     public void inventory(){
+        infoText.setFont(mainBoxFont);
+        Game.currentScreen="Inventory";
         lookPanel.setVisible(false);
         movePanel.setVisible(false);
         interPanel.setVisible(false);
         
+
+
         invList = new JPanel();
         invList.setBounds(screenSize.width/2-285,screenSize.height/2-120,570,205);
         invList.setLayout(new GridLayout(2,5));
         invList.setBackground(Color.decode(sand));
         updateInfo("Select an item to use");
         invList.setVisible(true);
-
+        int i = 0;
+        for (Item itm:Inventory.getItems()) {
+            JButton b = buttonBuilder(itm.getName(), sand, darkGrey, itemHandler, "Item"+i);
+            invList.add(b, 0);
+            i++;
+        }
         backButton();
-        grabber.add(invList,0);
+        grabber.add(invList,1);
 
 
     }
 
     public void interact(){
+        infoText.setFont(mainBoxFont);
+        Game.currentScreen="Interact";
         lookPanel.setVisible(false);
         movePanel.setVisible(false);
         interPanel.setVisible(false);
@@ -320,7 +411,16 @@ public class ActionScreen {
         intList.setVisible(true);
 
         backButton();
-        grabber.add(intList,0);
+        Tile targetTile = Game.currentFloor.searchForTile(Game.playerX, Game.playerY);
+        if (targetTile.getItems().size() != 0 && (Game.hasTorch == true || !targetTile.isDark()) ) {
+            int i = 0;
+            for (Item itm:targetTile.getItems()) {
+                JButton b = buttonBuilder(itm.getName(), sand, darkGrey, itemHandler, "Item"+i);
+                intList.add(b, 0);
+                i++;
+            }
+        }
+        grabber.add(intList,1);
     }
     
     public void backButton(){
@@ -355,9 +455,31 @@ public class ActionScreen {
         lookPanel.setVisible(true);
         movePanel.setVisible(true);
         interPanel.setVisible(true);
-        
-        
-        updateInfo("This is the main menu");
+        textboxPanel.setVisible(false);
+
+        Game.displayText(Game.hasTorch);
+
+        infoText.setFont(mainBoxFont);
+    }
+
+    public void togglePanels(boolean toggle) {
+        reset();
+        inventoryButton.setEnabled(toggle);
+        lookButton.setEnabled(toggle);
+        moveButton.setEnabled(toggle);
+        interButton.setEnabled(toggle);
+
+        if (toggle) {
+            inventoryButton.setBackground(Color.decode(sand));
+            lookButton.setBackground(Color.decode(sand));
+            moveButton.setBackground(Color.decode(sand));
+            interButton.setBackground(Color.decode(sand));
+        } else {
+            inventoryButton.setBackground(Color.decode(darkBeige));
+            lookButton.setBackground(Color.decode(darkBeige));
+            moveButton.setBackground(Color.decode(darkBeige));
+            interButton.setBackground(Color.decode(darkBeige)); 
+        }
     }
 
     public void textboxPanel(boolean toggle) {
@@ -369,10 +491,14 @@ public class ActionScreen {
             timerTask = new TimerTask() {
                 public void run() {
                     textboxPanel.setVisible(false);
+                    reset();
                 };
             };
             timer.schedule(timerTask, 2000);
         }
+        backButton();
+        grabber.repaint();
+        grabber.revalidate();
     }
     
     public JButton buttonBuilder(String butTitle, String backCol, String foreCol, Game.EventHandler handle, String actCom) {
