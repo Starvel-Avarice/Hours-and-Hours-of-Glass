@@ -47,7 +47,7 @@ public class Game {
         boolean hasTorch = false;
         Floor demoFloor = new Floor("demo.txt");
         Floor floor1 = new Floor("floor1_1.txt");
-        currentFloor = floor1; 
+        currentFloor = demoFloor; 
       
         Tick masterTimer = new Tick(45, true, mainGame);
     }

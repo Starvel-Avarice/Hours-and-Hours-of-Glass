@@ -68,7 +68,7 @@ public class ActionScreen {
         infoPanel = new JPanel();
         infoPanel.setBounds(screenSize.width/2-300,screenSize.height/2-200,600,300);
         infoPanel.setLayout(null);
-        infoPanel.setBorder(BorderFactory.createLineBorder(Color.decode("#e8975d"),15));
+        infoPanel.setBorder(BorderFactory.createLineBorder(Color.decode(orangeSand),15));
         infoPanel.setBackground(Color.decode(sand));
         infoPanel.setVisible(false);
 
