@@ -3,9 +3,13 @@ import java.awt.*;
 import java.awt.event.*;
 
 
+
 public class TitleScreen extends JFrame{
+    
+
     private JFrame window;
     private Container con;
+
     private JPanel border;
     private Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
 
@@ -43,8 +47,8 @@ public class TitleScreen extends JFrame{
     }
     public void setupFirstScreen(){
         border = new JPanel();
+        border.setBackground(Color.decode("#4a4540"));
         border.setBorder(BorderFactory.createLineBorder(Color.decode("#e8975d"), 20));
-        border.setBackground(Color.decode("#f6d7b0"));
         border.setBounds(0, 0, con.getWidth(), con.getHeight());
         border.setVisible(true);
         con.add(border);
@@ -66,7 +70,7 @@ public class TitleScreen extends JFrame{
         titleLabel.setForeground(Color.decode("#4a4540"));
         titlePanel.add(titleLabel);
         titlePanel.setVisible(true);
-        con.add(titlePanel);
+        con.add(titlePanel,0);
         
 
         startPanel = new JPanel();
@@ -86,10 +90,8 @@ public class TitleScreen extends JFrame{
         
         
         startPanel.add(startButton);
-        con.add(startPanel);
-        con.setComponentZOrder(startPanel,0);
-        con.setComponentZOrder(titlePanel, 1);
-        con.setComponentZOrder(border, 2);
+        con.add(startPanel,0);
+
 
         startPanel.setVisible(true);
     } 
@@ -100,6 +102,9 @@ public class TitleScreen extends JFrame{
         startPanel.setVisible(false);
         titleLabel.setVisible(false);
     }
+    public void updateColor(Color incoming){
+        border.setBackground(incoming);
+     }
     public static void main(String[] args) {
         SwingUtilities.invokeLater(()->new TitleScreen().setVisible(true));
     }

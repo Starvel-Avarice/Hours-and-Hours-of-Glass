@@ -1,3 +1,4 @@
+import java.awt.Color;
 import java.awt.Font;
 import java.awt.event.*;
 
@@ -82,6 +83,7 @@ public class Game {
                     }
                 } else if (interruption.equals("torchBurnedOut")) {
                     actionScreen.reset();
+                    titleScreen.updateColor(Color.decode("#4a4540"));
                     actionScreen.updateInfo("Your torch burned out!");
                 } else if (interruption.equals("Death")) {
                     actionScreen.togglePanels(false);
@@ -175,9 +177,11 @@ public class Game {
                     }
                 }
                 if (itemName.equals("Torch")) {
+                    titleScreen.updateColor(Color.decode("#f6d7b0"));
                     hasTorch = true;
                 }
                 if (itemName.equals("Burning Torch")) {
+                    titleScreen.updateColor(Color.decode("#f6d7b0"));
                     hasTorch = true;
                     Tick torchTick = new Tick(120, false, mainGame, "torch");
                     Inventory.addItem(new Item(8));
@@ -205,6 +209,8 @@ public class Game {
                     actionScreen.openMainScreen();
                     actionScreen.updateInfo("You wake up at the bottom of a very deep pit. Glancing up, you can see what almost looks like glass at the top of this impossibly-high chasm. In a flash, you remember falling into this place: tripping on something, and tumbling into this abyss. How are you alive?");
                     Tick masterTimer = new Tick(1000, true, mainGame, "Master");
+                    titleScreen.updateColor(Color.decode("#4a4540"));
+                    
                     break;
                 case "goMove":
                     actionScreen.dirCompass();
