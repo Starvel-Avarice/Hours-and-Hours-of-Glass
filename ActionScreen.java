@@ -1,5 +1,6 @@
 import java.awt.*;
 import java.util.Timer;
+
 import java.util.TimerTask;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -43,6 +44,7 @@ public class ActionScreen {
     private JTextField enterTextField;
     private JTextArea enterTextArea;
 
+    private TitleScreen titleScreen;
     private Game game = new Game();
     Game.EventHandler choiceHandler = game.new EventHandler();
     Game.EventHandler compassHandler = game.new EventHandler();
@@ -72,7 +74,7 @@ public class ActionScreen {
         infoPanel.setVisible(false);
 
         infoText = new JTextArea();
-        infoText.setBounds(screenSize.width/2-900,screenSize.height/2-500,500,270);
+        infoText.setBounds(20,20,500,270);
         infoText.setForeground(Color.decode(darkGrey));
         infoText.setFont(mainBoxFont);
         infoText.setEditable(false);
@@ -132,10 +134,10 @@ public class ActionScreen {
 
         textboxPanel.add(enterTextField);
 
-        grabber.add(inventoryPanel,2);
-        grabber.add(lookPanel,2);
-        grabber.add(movePanel,2);
-        grabber.add(interPanel,2);
+        grabber.add(inventoryPanel,0);
+        grabber.add(lookPanel,0);
+        grabber.add(movePanel,0);
+        grabber.add(interPanel,0);
         grabber.add(textboxPanel,0);
 
         enterTextField.getDocument().addDocumentListener(new DocumentListener(){
@@ -500,7 +502,9 @@ public class ActionScreen {
         grabber.repaint();
         grabber.revalidate();
     }
-    
+    public Container grabGet(){
+        return grabber;
+    }
     public JButton buttonBuilder(String butTitle, String backCol, String foreCol, Game.EventHandler handle, String actCom) {
         JButton sender = new JButton(butTitle);
         sender.setBackground(Color.decode(backCol));
@@ -510,5 +514,6 @@ public class ActionScreen {
         sender.setFocusPainted(false);
         sender.setActionCommand(actCom);
         return sender;
-}
+    }
+    
 }
